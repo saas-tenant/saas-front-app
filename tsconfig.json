@@ -19,7 +19,9 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@/auth/*": ["./auth/*"],
+      "@/components/*": ["./components/*"]
     }
   },
   "include": [
