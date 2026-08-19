@@ -6,10 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "orval": "orval"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.7.1",
+    "@tanstack/react-query": "^5.101.4",
     "next": "16.3.0",
     "next-auth": "^5.0.0-beta.32",
     "react": "19.2.8",
