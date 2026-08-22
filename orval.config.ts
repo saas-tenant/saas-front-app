@@ -7,6 +7,7 @@ export default defineConfig({
     },
 
     output: {
+      // baseUrl: "",
       mode: "tags-split",
       target: "lib/api/generated/endpoints",
       schemas: "lib/api/generated/models",

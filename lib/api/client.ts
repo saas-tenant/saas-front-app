@@ -1,9 +1,11 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+// const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_URL = "/api/v1/";
 
 export async function customFetch<T>(
   url: string,
   options?: RequestInit,
 ): Promise<T> {
+  console.log({ url });
   const response = await fetch(`${API_URL}${url}`, {
     ...options,
     credentials: "include",
