@@ -3,8 +3,8 @@ import React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Lock, Mail, User, Loader2 } from "lucide-react";
-import { useAuthControllerRegister } from "@/lib/api/generated/endpoints/auth/auth";
 import { useForm } from "react-hook-form";
+import { useAuthControllerRegisterV1 } from "@/lib/api/generated/endpoints/auth/auth";
 
 const registerSchema = z.object({
   firstName: z.string().min(2, "First name must be at least 2 characters"),
@@ -17,7 +17,7 @@ type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export const RegisterPage: React.FC = () => {
   const { mutateAsync, isPending, error, isSuccess } =
-    useAuthControllerRegister();
+    useAuthControllerRegisterV1();
 
   const {
     register,
@@ -26,7 +26,7 @@ export const RegisterPage: React.FC = () => {
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      email: "soheil@ramand.solution.com",
+      email: "soheil@ramand.saas.com",
       firstName: "soheil",
       lastName: "khosravi",
       password: "!@#QWEqwe123",

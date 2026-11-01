@@ -3,8 +3,9 @@ import { cookies } from "next/headers";
 
 // import { getSession, signOut } from "next-auth/react";
 import { auth } from "@/auth"; // ✅ Your server-side auth config
-import { usersControllerGetMyProfile } from "@/lib/api/generated/endpoints/users/users";
 import { redirect } from "next/navigation";
+import { log } from "console";
+import { usersControllerGetMyProfileV1 } from "@/lib/api/generated/endpoints/users/users";
 
 export default async function Page() {
   const session = await auth(); // ✅ Server-side functi
@@ -17,6 +18,7 @@ export default async function Page() {
     ? await getUsers()
     : { user: { zitadelUserId: undefined } };
 
+  log(session?.accessToken);
   if (!isAuthenticated) {
     redirect("/login");
   }
@@ -48,12 +50,14 @@ async function getUsers() {
       .getAll()
       .map(({ name, value }) => `${name}=${value}`)
       .join("; ");
-    const user = await usersControllerGetMyProfile({
+    const user = await usersControllerGetMyProfileV1({
       credentials: "include",
       headers: {
         Cookie: cookieHeader,
       },
     });
+    log({ user });
+    return user;
   } catch (error) {
     // throw new Error(error as any);
   }

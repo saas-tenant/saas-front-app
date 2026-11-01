@@ -3,7 +3,7 @@ import { defineConfig } from "orval";
 export default defineConfig({
   saas: {
     input: {
-      target: "http://localhost:4000/api-json",
+      target: "http://api.local:4000/docs/v1/swagger.json",
     },
 
     output: {

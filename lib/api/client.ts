@@ -6,7 +6,7 @@ export async function customFetch<T>(
   options?: RequestInit,
 ): Promise<T> {
   console.log({ url });
-  const response = await fetch(`${API_URL}${url}`, {
+  const response = await fetch(`${url}`, {
     ...options,
     credentials: "include",
     headers: {

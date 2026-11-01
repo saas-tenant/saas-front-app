@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, IBM_Plex_Mono } from "next/font/google";
 import { signIn } from "@/auth";
+import { headers } from "next/headers";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -20,7 +21,14 @@ const mono = IBM_Plex_Mono({
 
 const LETTERS = "WELCOME BACK".split("");
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  async function handleSignIn() {
+    "use server";
+    const host = (await headers()).get("host");
+    const proto = process.env.NODE_ENV === "production" ? "https" : "http";
+    await signIn("zitadel", { callbackUrl: `${proto}://${host}` });
+  }
+
   return (
     <main
       className={`${display.variable} ${mono.variable} min-h-screen bg-[#0F1B2D] px-4 py-16 [background-image:radial-gradient(circle_at_50%_0%,rgba(245,166,35,0.06),transparent_55%)]`}
@@ -56,16 +64,11 @@ export default function LoginPage() {
 
           <div className="space-y-4 px-6 py-8">
             <p className="text-center text-sm text-[#B9C4D4]">
-              Sign-in is handled by your organization&apos;s identity
-              provider. You&apos;ll be redirected there and back.
+              Sign-in is handled by your organization&apos;s identity provider.
+              You&apos;ll be redirected there and back.
             </p>
 
-            <form
-              action={async () => {
-                "use server";
-                await signIn("zitadel", { redirectTo: "/dashboard" });
-              }}
-            >
+            <form action={handleSignIn}>
               <button
                 type="submit"
                 className="flex w-full items-center justify-center gap-2.5 rounded-lg bg-[#F5A623] px-4 py-2.5 font-semibold text-[#0F1B2D] transition hover:bg-[#FFC152] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5A623] focus-visible:ring-offset-2 focus-visible:ring-offset-[#122238]"
@@ -87,9 +90,21 @@ export default function LoginPage() {
 
 function ZitadelMark() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
       <rect width="24" height="24" rx="6" fill="#0F1B2D" />
-      <path d="M6 8h12l-8.2 8H18" stroke="#F5A623" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M6 8h12l-8.2 8H18"
+        stroke="#F5A623"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

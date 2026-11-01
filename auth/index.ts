@@ -1,9 +1,12 @@
 import NextAuth from "next-auth";
 import Zitadel from "next-auth/providers/zitadel";
-
+const cookieDomain = ".saas.local";
 export const { handlers, signIn, signOut, auth } = NextAuth({
+  trustHost: true,
   providers: [
     Zitadel({
+      redirectProxyUrl: "http://auth.saas.local:3000/api/auth",
+      checks: ["pkce", "state"],
       issuer: process.env.ZITADEL_ISSUER,
       clientId: process.env.ZITADEL_CLIENT_ID!,
       // Only set this if you configured a CONFIDENTIAL web app in Zitadel.
@@ -15,7 +18,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       ...(!process.env.ZITADEL_CLIENT_SECRET && {
         client: { token_endpoint_auth_method: "none" as const },
       }),
-      checks: ["pkce", "state"],
       authorization: {
         params: { scope: "openid email profile offline_access" },
       },
@@ -23,7 +25,34 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   ],
 
   session: { strategy: "jwt" },
-
+  cookies: {
+    sessionToken: {
+      name: "next-auth.session-token",
+      options: { domain: cookieDomain },
+    },
+    state: {
+      name: "authjs.state",
+      options: {
+        domain: cookieDomain,
+        sameSite: "lax",
+        httpOnly: true,
+        maxAge: 900,
+      },
+    },
+    pkceCodeVerifier: {
+      name: "authjs.pkce.code_verifier",
+      options: {
+        domain: cookieDomain,
+        sameSite: "lax",
+        httpOnly: true,
+        maxAge: 900,
+      },
+    },
+    csrfToken: {
+      name: "authjs.csrf-token",
+      options: { sameSite: "lax", httpOnly: true }, // no domain needed here
+    },
+  },
   pages: {
     signIn: "/login",
   },
@@ -48,10 +77,22 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       // Access token expired → refresh
       return refreshAccessToken(token);
     },
-
+    async redirect({ url, baseUrl }) {
+      const allowed = /^https?:\/\/[a-z0-9-]+\.saas\.local(:\d+)?$/;
+      try {
+        const target = new URL(url, baseUrl);
+        if (allowed.test(target.origin)) return target.toString();
+      } catch {}
+      return baseUrl;
+    },
     async session({ session, token }) {
       session.accessToken = token.accessToken as string;
       return session;
+    },
+  },
+  events: {
+    async signIn(message) {
+      // console.log("AUTH SIGN IN:", message);
     },
   },
 });
