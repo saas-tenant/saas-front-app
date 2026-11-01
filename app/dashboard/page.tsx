@@ -6,9 +6,11 @@ import { auth } from "@/auth"; // ✅ Your server-side auth config
 import { redirect } from "next/navigation";
 import { log } from "console";
 import { usersControllerGetMyProfileV1 } from "@/lib/api/generated/endpoints/users/users";
+import { UserProfile } from "@/components/user-profile";
+import { getServerApiHeaders } from "@/server/api/server-headers";
 
 export default async function Page() {
-  const session = await auth(); // ✅ Server-side functi
+  const session = await auth(); // ✅ Server-side function
 
   const user = session?.user;
   const error = session?.error;
@@ -18,7 +20,7 @@ export default async function Page() {
     ? await getUsers()
     : { user: { zitadelUserId: undefined } };
 
-  log(session?.accessToken);
+  log(userData);
   if (!isAuthenticated) {
     redirect("/login");
   }
@@ -32,6 +34,7 @@ export default async function Page() {
         <p className="mb-6 text-sm text-[#7C8CA6]">
           ZITADEL ID : {userData?.user?.zitadelUserId}
         </p>
+        <UserProfile user={userData?.user} />
 
         {error === "RefreshAccessTokenError" && (
           <p className="mb-4 text-sm text-[#F87171]">
@@ -45,18 +48,12 @@ export default async function Page() {
 }
 async function getUsers() {
   try {
-    const cookieStore = await cookies();
-    const cookieHeader = cookieStore
-      .getAll()
-      .map(({ name, value }) => `${name}=${value}`)
-      .join("; ");
+    const headers = await getServerApiHeaders();
+
     const user = await usersControllerGetMyProfileV1({
       credentials: "include",
-      headers: {
-        Cookie: cookieHeader,
-      },
+      headers: headers,
     });
-    log({ user });
     return user;
   } catch (error) {
     // throw new Error(error as any);
