@@ -8,6 +8,9 @@ import { log } from "console";
 import { usersControllerGetMyProfileV1 } from "@/lib/api/generated/endpoints/users/users";
 import { UserProfile } from "@/components/user-profile";
 import { getServerApiHeaders } from "@/server/api/server-headers";
+import { AddProjectButton } from "@/components/project/add-project";
+import { UploadFileButton } from "@/components/project/add-file";
+import FilesListWithDownload from "@/components/project/download-list";
 
 export default async function Page() {
   const session = await auth(); // ✅ Server-side function
@@ -42,6 +45,8 @@ export default async function Page() {
           </p>
         )}
         <AuthButtons isAuthenticated={isAuthenticated} />
+        <AddProjectButton />
+        <UploadFileButton />
       </div>
     </main>
   );

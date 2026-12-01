@@ -21,23 +21,42 @@ export async function customFetch<T>(
     ? url
     : `${baseURL}${url.startsWith("/") ? "" : "/"}${url}`;
 
+  const isFormData =
+    typeof FormData !== "undefined" && options?.body instanceof FormData;
+  const headers: HeadersInit = {
+    ...(!isFormData && { "Content-Type": "application/json" }),
+    ...options?.headers,
+  };
+
+  // If options?.headers still somehow sets Content-Type for FormData, remove it
+  if (isFormData && "Content-Type" in headers) {
+    delete (headers as Record<string, string>)["Content-Type"];
+  }
   console.log("fullUrl", fullUrl);
   const response = await fetch(`${fullUrl}`, {
     ...options,
     credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...options?.headers,
-    },
+    headers: headers,
   });
 
   if (!response.ok) {
+    console.error(
+      `API request failed: ${response.status} ${response.statusText}`,
+    );
     throw new Error(`API request failed: ${response.status}`);
   }
 
   if (response.status === 204) {
     return undefined as T;
   }
+
+  const contentType = response.headers.get("content-type") || "";
+  if (contentType.includes("application/json")) {
+    return (await response.json()) as T;
+  }
+
+  // Return Blob for binary / file downloads
+  return (await response.blob()) as unknown as T;
 
   return response.json();
 }

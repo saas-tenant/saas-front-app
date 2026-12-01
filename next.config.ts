@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/:path((?!auth).*)",
-        destination: "http://localhost:4000/api/:path*",
+        destination: "http://api.local:4000/api/:path*",
         // Pass original host to the backend
         // has: [
         //   {
@@ -22,6 +22,10 @@ const nextConfig: NextConfig = {
         //     value: "(?<host>.*)",
         //   },
         // ],
+      },
+      {
+        source: "/go/:path((?!go).*)",
+        destination: "/api/go/:path*",
       },
     ];
   },

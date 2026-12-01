@@ -25,4 +25,28 @@ export default defineConfig({
       },
     },
   },
+  go: {
+    input: {
+      target: "http://api.local:4001/swagger/doc.json",
+    },
+
+    output: {
+      baseUrl: "go/api/v1",
+      mode: "tags-split",
+      target: "lib/api/go/endpoints",
+      schemas: "lib/api/go/models",
+
+      client: "react-query",
+      httpClient: "fetch",
+
+      clean: true,
+      formatter: "prettier",
+      override: {
+        mutator: {
+          path: "lib/api/client.ts",
+          name: "customFetch",
+        },
+      },
+    },
+  },
 });

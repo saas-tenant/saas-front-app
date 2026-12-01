@@ -6,5 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 
+export * from "./checkTenantPermissionDto";
+export * from "./checkTenantPermissionDtoPermission";
 export * from "./deleteDto";
 export * from "./registerDto";
